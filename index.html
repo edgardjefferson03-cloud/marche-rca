@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12643e">
+<title>MARCHÉ RCA | Achetez et vendez</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7f5;color:#222}
+header{background:#12643e;color:white;padding:22px 16px}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+main{max-width:950px;margin:auto;padding:16px}
+input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
+button{background:#12643e;color:white;border:0;font-weight:bold}
+h2{color:#12643e;margin-top:25px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.categories button{background:#e3eee7;color:#12643e;padding:12px 4px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.product{background:white;border-radius:12px;padding:12px;box-shadow:0 2px 7px #ddd;overflow-wrap:anywhere}
+.product img{width:100%;height:120px;object-fit:cover;border-radius:8px}
+.price{color:#12643e;font-weight:bold}
+.contact{display:block;background:#168b50;color:white;text-decoration:none;text-align:center;padding:11px;border-radius:8px}
+form{background:white;padding:14px;border-radius:12px}
+footer{text-align:center;padding:25px;color:#666}
+@media(min-width:600px){.products{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🛍️ MARCHÉ RCA 🇨🇫</h1>
+<p>Achetez. Vendez. Gagnez.</p>
+<p>Le marché de toute la Centrafrique.</p>
+</header>
+
+<main>
+<h2>Bienvenue !</h2>
+<input id="search" placeholder="🔎 Rechercher un produit..." oninput="displayProducts()">
+
+<h2>Nos catégories</h2>
+<div class="categories">
+<button onclick="filterCat('Tous')">Tout</button>
+<button onclick="filterCat('Téléphones')">Téléphones</button>
+<button onclick="filterCat('Mode')">Mode</button>
+<button onclick="filterCat('Véhicules')">Véhicules</button>
+<button onclick="filterCat('Maison')">Maison</button>
+<button onclick="filterCat('Autres')">Autres</button>
+</div>
+
+<h2>Dernières annonces</h2>
+<div id="products" class="products"></div>
+
+<h2>Vendre un produit</h2>
+<form id="form">
+<input id="name" placeholder="Nom du produit" required>
+<select id="category">
+<option>Téléphones</option>
+<option>Mode</option>
+<option>Véhicules</option>
+<option>Maison</option>
+<option>Autres</option>
+</select>
+<input id="price" type="number" min="1" placeholder="Prix en FCFA" required>
+<input id="city" placeholder="Ville ou localité" required>
+<input id="phone" type="tel" placeholder="WhatsApp avec indicatif 236" required>
+<input id="photo" type="url" placeholder="Lien de la photo (facultatif)">
+<button type="submit">Publier mon annonce</button>
+</form>
+</main>
+
+<footer>
+<strong>MARCHÉ RCA 🇨🇫</strong>
+<p>Achetez. Vendez. Gagnez.</p>
+<p>© 2026 MARCHÉ RCA</p>
+</footer>
+
+<script>
+let products=JSON.parse(localStorage.getItem("marcheRCA")||"[]");
+let selected="Tous";
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function displayProducts(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=products.filter(p=>
+(p.name.toLowerCase().includes(q)||p.city.toLowerCase().includes(q))&&
+(selected==="Tous"||p.category===selected)
+);
+document.getElementById("products").innerHTML=list.map(p=>`
+<div class="product">
+${p.photo?`<img src="${escapeHTML(p.photo)}" alt="Produit">`:""}
+<h3>${escapeHTML(p.name)}</h3>
+<p>${escapeHTML(p.category)} - ${escapeHTML(p.city)}</p>
+<p class="price">${Number(p.price).toLocaleString("fr-FR")} FCFA</p>
+<a class="contact" target="_blank" rel="noopener" href="https://wa.me/${p.phone.replace(/\D/g,'')}">Contacter le vendeur</a>
+</div>`).join("")||"<p>Aucune annonce disponible.</p>";
+}
+
+function filterCat(c){
+selected=c;
+displayProducts();
+}
+
+document.getElementById("form").addEventListener("submit",function(e){
+e.preventDefault();
+let phone=document.getElementById("phone").value.replace(/\D/g,"");
+if(phone.length<8){
+alert("Vérifiez le numéro de téléphone.");
+return;
+}
+products.unshift({
+name:document.getElementById("name").value.trim(),
+category:document.getElementById("category").value,
+price:document.getElementById("price").value,
+city:document.getElementById("city").value.trim(),
+phone:phone,
+photo:document.getElementById("photo").value.trim()
+});
+localStorage.setItem("marcheRCA",JSON.stringify(products));
+this.reset();
+displayProducts();
+alert("Annonce enregistrée sur cet appareil !");
+});
+
+displayProducts();
+</script>
+</body>
+</html>
